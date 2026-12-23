@@ -8,7 +8,7 @@
  * 寫入成績的 Apps Script、iPAS 官網這些別的網域不經過這裡，照常走網路。
  * 版號跟著內容變，有新版時瀏覽器會在連網時自動下載、換掉舊的。
  */
-var VERSION = 'e5c14a6c38';
+var VERSION = '92be221a14';
 var CACHE = 'ipas-offline-' + VERSION;
 var FILES = [
   "./",
@@ -49,6 +49,10 @@ var FILES = [
   "exam-115-1-2.html",
   "exam-115-2-1.html",
   "exam-115-2-2.html",
+  "exam-115-3-1.html",
+  "exam-115-3-2.html",
+  "exam-115-4-1.html",
+  "exam-115-4-2.html",
   "exam-index.html",
   "exam-review.html",
   "hot-wrong.html",
