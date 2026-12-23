@@ -1,0 +1,27 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>樂衍｜iPAS 報考意願登記</title>
+<style>
+*{box-sizing:border-box}body{background:#ecf3f1;color:#183547;font:16px/1.65 system-ui;margin:0}main{max-width:610px;margin:auto;padding:26px 16px}article{background:white;border-radius:20px;padding:clamp(18px,5vw,32px);box-shadow:0 10px 40px #18354710}b,a{color:#006756}h1{font-size:26px;line-height:1.35;margin:8px 0}p,small{color:#496373}label{display:block;font-weight:600;margin:17px 0 5px}input,select,button{font:inherit;color:inherit;background:white;width:100%;border:1px solid #a5bdb9;border-radius:10px;padding:11px}button{background:#006756;color:white;font-weight:bold;margin:20px 0;cursor:pointer}aside{background:#f0f7f5;padding:14px;margin-top:15px;border-radius:10px}footer{text-align:center;padding:18px}
+</style><main><b>樂衍　/　人才培育　·　iPAS</b><h1>AI 應用規劃師<br>報考意願登記</h1>
+<p>供公司統計報考人數及安排輔導，並非正式報名，不會產生費用。</p><article>
+<form method="post" onsubmit="return false">
+<label for="name">姓名</label><input id="name" name="name" maxlength="35" required autocomplete="name">
+<label for="dept">部門／單位</label><input id="dept" name="dept" maxlength="45" required placeholder="例如：行銷部">
+<label for="mail">公司信箱</label><input type="email" name="mail" id="mail" maxlength="120" required autocomplete="email">
+<small>供公司聯繫及辨識重複登記。重填請用同一信箱，統計採最後一次。</small><label for="intent">報考意願</label><select required id="intent" name="intent"><option value="">請選擇</option><option>確定想報考</option><option>考慮中，想先了解</option></select><label for="level">預計報考級別</label><select required id="level" name="level"><option value="">請選擇</option><option>初級</option><option>中級</option><option>初級與中級</option><option>有意願，級別未定</option></select><aside id="extra"><label for="track">中級方向</label><select required id="track" name="track"><option value="">請選擇</option><option>數據分析</option><option>機器學習</option><option>尚未決定</option></select><small>科一必考，科二（數據分析）和科三（機器學習）同梯次只能選一科。</small></aside>
+<button disabled>送出報考意願</button><small>資料僅供公司承辦人統計與聯絡，不公開名單。</small><p role="status" id="msg"></p></form>
+<script>const level=document.querySelector('#level'),track=document.querySelector('#track');function sync(){track.disabled=document.querySelector('#extra').hidden=!level.value.includes('中級')}level.onchange=sync;window.onpageshow=sync;sync()</script>
+</article><footer><a href="https://arnold-leyan.github.io/ipas-ai-study/">查看學習指引與歷屆試題 ↗</a></footer></main>
+
+<script>
+const form=document.querySelector('form'),btn=form.querySelector('button'),msg=document.querySelector('#msg');
+form.onsubmit=async ev=>{
+ ev.preventDefault();if(btn.disabled)return;btn.disabled=true;msg.textContent='正在送出…';
+ try{
+ const r=await fetch('https://agent-1.tail6d8223.ts.net:8443/api/ipas-interest',{method:'POST',redirect:'error',credentials:'omit',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.fromEntries(new FormData(form))),signal:AbortSignal.timeout(15000)});
+ if(r.status===201&&(await r.json()).saved===true){
+ form.innerHTML='<h2>已收到你的報考意願</h2><p>這不是正式考試報名。要修改資料，請使用同一公司信箱重新填寫。</p><a href="interest.html">重新填寫</a>';return}
+ msg.textContent=r.status===400?'請檢查姓名、部門、信箱及報考選項。':'未成功儲存，請稍後再試。'
+ }catch{msg.textContent='無法確認是否收到，請稍後用相同信箱重送。'}btn.disabled=false
+};btn.disabled=false
+</script></html>
