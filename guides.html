@@ -1,0 +1,54 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>五科學習指引｜iPAS AI 應用規劃師</title>
+<style>
+*{box-sizing:border-box}body{background:#eff5f5;color:#15334b;font:16px/1.65 system-ui;margin:0 auto;padding:16px;max-width:960px}a{color:#086960}h1{margin:12px 0;font-size:26px}
+select,input,button{font:inherit;padding:8px;border:1px solid #abc3c6;border-radius:9px;color:inherit;background:white;max-width:100%}select{width:100%;margin:4px 0}button{background:#086960;color:white;cursor:pointer}button:disabled{opacity:.45}
+form,nav{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:8px 0}form input{flex:1;min-width:100px}nav{position:sticky;top:0;background:#eff5f5;padding:6px 0;justify-content:center}nav input{width:70px}#sheet{width:100%;display:block}#hits{max-height:32vh;overflow:auto}#hits a{display:block;padding:8px;border-bottom:1px solid #ccd}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit}small{color:#435e72}
+</style>
+<a href="index.html">每日學習</a>　<a href="exam-index.html">初級考古題</a>　<a href="intermediate.html">中級考古題</a>
+<h1>五科學習指引</h1>
+<small>來源：<a href="https://ipd.nat.gov.tw/ipas/certification/AIAP/learning-resources">iPAS 官方學習資源</a> · 依原頁呈現，未改寫原文。更正內容請對照勘誤表。圖頁需連網。</small>
+<form id="search"><input id="q" type="search" placeholder="搜尋五科及勘誤，例如：混淆矩陣" required aria-label="關鍵字"><button>搜尋</button><button type="reset">清除</button></form>
+<div id="hits"></div>
+<select id="book" aria-label="選科"></select>
+<select id="toc" aria-label="跳章"></select>
+<div id="note">載入中…</div>
+<nav><button id="prev">上一頁</button><input id="page" aria-label="圖頁" type="number" min="1"><span id="total"></span><button id="next">下一頁</button></nav>
+<img id="sheet" alt="學習指引原頁">
+<details><summary>本頁文字（自動擷取，圖表、公式與排版請以原頁為準）</summary><pre id="copy"></pre></details>
+<script>
+const $=id=>document.getElementById(id),norm=s=>s.normalize('NFKC').toLowerCase().replace(/\s/g,'');
+fetch('guides/books.json').then(r=>r.json()).then(all=>{
+ const b=$('book'),t=$('toc'),p=$('page'),h=$('hits');
+ all.forEach((a,i)=>b.add(new Option(a.n,i)));
+ let i,j;
+ function go(x,y){location.hash=x+'-'+y}
+ function render(){
+ let [x,y]=location.hash.slice(1).split('-').map(Number);
+ i=Number.isInteger(x)&&all[x]?x:0;const a=all[i],m=a.p.length;
+ j=Number.isInteger(y)&&y>=1&&y<=m?y:1;
+ b.value=i;t.replaceChildren();
+ for(const [name,num] of Object.entries(a.t)){t.add(new Option(name,num));if(num<=j)t.value=num}
+ p.max=m;p.value=j;$('total').textContent='/ '+m;
+ $('prev').disabled=j===1;$('next').disabled=j===m;
+ $('sheet').alt=a.n+' · 圖頁 '+j;
+ $('sheet').src='guides/'+a.k+'-'+String(j).padStart(String(m).length,'0')+'.jpg';
+ $('copy').textContent=a.p[j-1]||'本頁無可擷取文字';
+ $('note').innerHTML=i<5?'<a href="#'+(i<2?5:6)+'-1" target="_blank" rel="noopener">另開'+(i<2?'初':'中')+'級勘誤表 ↗</a>':'勘誤表 · 可用選科欄切回指引';
+ }
+ b.onchange=()=>go(b.value,1);t.onchange=()=>go(i,t.value);
+ p.onchange=()=>p.checkValidity()&&p.value?go(i,p.value):p.value=j;
+ $('prev').onclick=()=>go(i,j-1);$('next').onclick=()=>go(i,j+1);
+ window.onhashchange=()=>{render();$('book').scrollIntoView()};
+ $('search').onreset=()=>h.replaceChildren();
+ $('search').onsubmit=e=>{
+ e.preventDefault();h.replaceChildren();const key=norm($('q').value);if(!key)return;
+ all.forEach((a,x)=>a.p.forEach((s,y)=>{
+ const line=s.replace(/\s/g,''),k=norm(line).indexOf(key);if(k<0)return;
+ const link=document.createElement('a');link.href='#'+x+'-'+(y+1);
+ link.textContent=a.n+' · 第 '+(y+1)+' 頁｜…'+line.slice(Math.max(0,k-16),k+35)+'…';
+ link.onclick=()=>$('book').scrollIntoView();h.append(link)
+ }));h.prepend('找到 '+h.childElementCount+' 頁（僅搜尋可擷取文字）');h.scrollTop=0
+ };render()
+}).catch(()=>$('note').textContent='載入失敗，請連網重新整理。')
+</script></html>
